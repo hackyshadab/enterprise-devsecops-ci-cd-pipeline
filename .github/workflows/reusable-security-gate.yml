@@ -23,7 +23,7 @@ jobs:
 
       - name: Check Grype Vulnerabilities
         run: |
-          if jq '.matches[] | select(.vulnerability.severity=="Critical" or .vulnerability.severity=="High")' reports/grype-report/grype-report.json; then
+          if jq '.matches[] | select(.vulnerability.severity=="Critical" or .vulnerability.severity=="High")' reports/grype-report/grype.json; then
             echo "High/Critical vulnerability found in dependencies"
             exit 1
           fi
