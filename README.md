@@ -159,11 +159,67 @@ Pipeline behavior:
 
 | Condition | Result |
 |---|---|
-| Critical vulnerabilities detected | Pipeline fails |
-| High severity vulnerabilities detected | Pipeline fails |
-| No critical issues | Pipeline proceeds |
+| Critical vulnerabilities detected | Security Gate Failed |
+| High severity vulnerabilities detected | Security Gate Failed |
+| No critical issues | All security checks passed |
+
+---
+
+# Security Gate Execution Results
+
+To demonstrate how the **Security Gate enforces security policies**, the following sections show real CI/CD pipeline executions.
+
+The pipeline either **fails when security issues are detected** or **passes when the application meets all security requirements**.
+
+These screenshots provide **visual proof of the DevSecOps pipeline enforcement in action**.
+
+---
+
+## ❌ Failed Security Gate (Pipeline Blocked)
+
+When **high or critical vulnerabilities** are detected in dependencies, containers, or source code, the **Security Gate blocks the pipeline** and prevents artifact promotion.
+
+Example failure output:
+
+![Error Pipeline](images/errorpipeline.png)
 
 This prevents **insecure artifacts from entering the container registry.**
+
+## Outcome
+
+### CI/CD Pipeline Execution
+- The pipeline execution stops if issues are detected.
+- Container image is not pushed to the registry if vulnerabilities are found.
+- Developers must fix vulnerabilities before deployment.
+
+**This ensures insecure builds never reach production artifacts.**
+
+## ✅ **Successful Security Gate (Pipeline Approved)**
+
+> If no high or critical vulnerabilities are detected, the Security Gate allows the pipeline to continue.
+> 
+> The container artifact is then securely promoted to the registry.
+
+### Example Successful Execution:
+
+```plaintext
+Run FAIL=0
+Checking Grype vulnerabilities...
+No high/critical vulnerabilities detected
+Checking Container vulnerabilities...
+No high/critical vulnerabilities detected
+Checking SAST issues...
+No SAST issues detected
+Security Gate Passed
+Pipeline Success Screenshot
+```
+
+### Outcome 2
+- Security policies are satisfied.
+- The build is marked secure.
+- The container image is pushed to GitHub Container Registry (GHCR).
+
+>This mechanism ensures that only security-compliant artifacts are promoted through the DevSecOps pipeline.
 
 ---
 
