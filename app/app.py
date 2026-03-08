@@ -1,33 +1,20 @@
 from flask import Flask, request
-import sqlite3
 
 app = Flask(__name__)
 
-SECRET_KEY = "AWS_SECRET_ACCESS_KEY=AKIA123456789EXAMPLE"
-
 @app.route("/")
 def home():
-    return "Enterprise devsecops Application"
+    return "DevSecOps Demo App Running"
 
-@app.route("/user")
-def get_user():
-    username = request.args.get("username")
+@app.route("/login")
+def login():
+    user = request.args.get("user")
+    return f"Hello {user}"
 
-    conn = sqlite3.connect("users.db")
-    cursor = conn.cursor()
-
-    query = f"SELECT * FROM users WHERE username = '{username}'"
-    cursor.execute(query)
-
-    result = cursor.fetchall()
-    conn.close()
-
-    return str(result)
-
+@app.route("/search")
+def search():
+    query = request.args.get("q")
+    return f"Results for {query}"
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
-
-
-    
-
+    app.run(host="0.0.0.0", port=5000)
