@@ -64,7 +64,10 @@ jobs:
           -v $(pwd)/reports:/zap/wrk \
           ghcr.io/zaproxy/zaproxy:stable \
           zap-baseline.py \
-          -t http://host.docker.internal:5000
+          -t http://host.docker.internal:5000 \
+          -J zap-report.json \
+          -r zap-report.html \
+          -I
 
       - name: Upload DAST Report
         uses: actions/upload-artifact@v4
