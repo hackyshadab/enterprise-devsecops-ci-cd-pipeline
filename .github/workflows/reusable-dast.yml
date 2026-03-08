@@ -60,11 +60,11 @@ jobs:
           mkdir -p reports
           chmod 777 reports
           docker run --rm \
+          --add-host=host.docker.internal:host-gateway \
           -v $(pwd)/reports:/zap/wrk \
           ghcr.io/zaproxy/zaproxy:stable \
           zap-baseline.py \
-          -t http://localhost:5000 \
-          -J zap-report.json
+          -t http://host.docker.internal:5000
 
       - name: Upload DAST Report
         uses: actions/upload-artifact@v4
