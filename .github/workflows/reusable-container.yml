@@ -22,7 +22,7 @@ jobs:
 
       - name: Build Docker Image
         run: |
-          docker build -t ghcr.io/${{ github.repository }}/pipeline-demo-app:latest ./docker
+           docker build -f ./docker/Dockerfile -t ghcr.io/${{ github.repository }}/pipeline-demo-app:latest .
 
       - name: Install Trivy
         run: |
