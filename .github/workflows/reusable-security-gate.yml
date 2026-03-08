@@ -15,32 +15,49 @@ jobs:
           path: reports
 
       - name: Show Reports
-        run: |
-          ls -R reports
+        run: ls -R reports
 
       - name: Install jq
         run: sudo apt-get install -y jq
 
-      - name: Check Grype Vulnerabilities
+      - name: Run Security Gate
         run: |
-          if jq '.matches[] | select(.vulnerability.severity=="Critical" or .vulnerability.severity=="High")' reports/grype-report/grype.json; then
+
+          FAIL=0
+
+          echo "Checking Grype vulnerabilities..."
+
+          if jq -e '.matches[] | select(.vulnerability.severity=="Critical" or .vulnerability.severity=="High")' reports/grype-report/grype.json > /dev/null; then
             echo "High/Critical vulnerability found in dependencies"
-            exit 1
+            FAIL=1
+          else
+            echo "No critical vulnerabilities in dependencies"
           fi
 
-      - name: Check Container Scan
-        run: |
-          if jq '.Results[].Vulnerabilities[] | select(.Severity=="CRITICAL" or .Severity=="HIGH")' reports/trivy-image-report/trivy-image.json; then
+
+          echo "Checking Container vulnerabilities..."
+
+          if jq -e '.Results[].Vulnerabilities[] | select(.Severity=="CRITICAL" or .Severity=="HIGH")' reports/trivy-image-report/trivy-image.json > /dev/null; then
             echo "High/Critical vulnerability found in container"
-            exit 1
+            FAIL=1
+          else
+            echo "No critical vulnerabilities in container"
           fi
 
-      - name: Check SAST Issues
-        run: |
-          if jq '.results[] | select(.extra.severity=="ERROR" or .extra.severity=="WARNING")' reports/semgrep-report/semgrep.json; then
+
+          echo "Checking SAST issues..."
+
+          if jq -e '.results[] | select(.extra.severity=="ERROR" or .extra.severity=="WARNING")' reports/semgrep-report/semgrep.json > /dev/null; then
             echo "SAST issues detected"
-            exit 1
+            FAIL=1
+          else
+            echo "No SAST issues"
           fi
 
-      - name: Security Gate Passed
-        run: echo "All security checks passed"
+
+          if [ $FAIL -eq 1 ]; then
+            echo "Security Gate Failed"
+            exit 1
+          else
+            echo "Security Gate Passed"
+          fi
