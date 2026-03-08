@@ -34,6 +34,7 @@ jobs:
       - name: Run OWASP ZAP Baseline Scan
         run: |
           mkdir -p reports
+          chmod 777 reports
           docker run --rm \
           --network host \
           -v $(pwd)/reports:/zap/wrk \
