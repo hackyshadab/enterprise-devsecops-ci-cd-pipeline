@@ -27,12 +27,32 @@ jobs:
           docker run -d -p 5000:5000 \
           ghcr.io/${{ github.repository }}/pipeline-demo-app:${{ github.sha }}
 
+
+      - name: List running containers
+        run: docker ps -a
+
+      - name: Show App Container Logs
+        run: |
+          CONTAINER_ID=$(docker ps -q -f ancestor=ghcr.io/${{ github.repository }}/pipeline-demo-app:${{ github.sha }})
+          if [ -z "$CONTAINER_ID" ]; then
+            echo "No running container found"
+            exit 1
+          fi
+          docker logs $CONTAINER_ID
+
       - name: Wait for App to Start
         run: |
-          until curl -s http://localhost:5000 > /dev/null; do
+          echo "Waiting for app to be ready..."
+          for i in {1..30}; do
+            if curl -s http://localhost:5000 > /dev/null; then
+              echo "App is up!"
+              exit 0
+            fi
             echo "Waiting for app..."
             sleep 5
           done
+          echo "App did not start in time."
+          exit 1
 
       # 🔵 ZAP SCAN
       - name: Run OWASP ZAP Baseline Scan
