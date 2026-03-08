@@ -5,7 +5,7 @@ on:
 
 jobs:
     sbom_generate:
-        runs-on: ubunty-latest
+        runs-on: ubuntu-latest
         continue-on-error: true
 
         steps:
@@ -13,12 +13,12 @@ jobs:
               uses: actions/checkout@v4
 
             - name: Install Syft
-              run:
+              run: |
                 curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh
                 sudo mv syft /usr/local/bin/
 
             - name: generate SBOM
-              run:
+              run: |
                 mkdir -p reports
                 syft dir:. -o json > reports/sbom.json
 

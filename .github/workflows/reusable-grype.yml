@@ -19,12 +19,12 @@ jobs:
                 path: reports
 
             - name: Install Grype
-              run:
+              run: |
                 curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh
                 sudo mv grype /usr/local/bin/
             
             - name: Run Grype Scan on SBOM
-              run:
+              run: |
                 mkdir -p reports
                 grype sbom:reports/sbom.json -o json > reports/grype.json
             

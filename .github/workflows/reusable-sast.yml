@@ -10,14 +10,14 @@ jobs:
 
         steps:
             - name: Checkout Code
-              uses: action/checkout@v4
+              uses: actions/checkout@v4
 
             - name: Install Semgrep
-              run:
+              run: |
                 python3 -m pip install semgrep
 
             - name: Run Semgrep SAST Scan
-              run:
+              run: |
                 mkdir -p reports
                 semgrep --config=auto --json --output=reports/semgrep.json
 

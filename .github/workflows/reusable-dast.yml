@@ -24,7 +24,7 @@ jobs:
               run: sleep 20
 
             - name: Run OWASP ZAP Baseline Scan
-              run:
+              run: |
                 mkdir -p reports
                 docker run --rm \
                 -v $(pwd)/reports:/zap/wrk \
