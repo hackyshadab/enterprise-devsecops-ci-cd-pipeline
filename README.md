@@ -202,17 +202,8 @@ This prevents **insecure artifacts from entering the container registry.**
 
 ### Example Successful Execution:
 
-```plaintext
-Run FAIL=0
-Checking Grype vulnerabilities...
-No high/critical vulnerabilities detected
-Checking Container vulnerabilities...
-No high/critical vulnerabilities detected
-Checking SAST issues...
-No SAST issues detected
-Security Gate Passed
-Pipeline Success Screenshot
-```
+![Error Pipeline](images/errorpipeline.png)
+
 
 ### Outcome 2
 - Security policies are satisfied.
