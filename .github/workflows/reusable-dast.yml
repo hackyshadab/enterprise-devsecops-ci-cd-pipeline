@@ -27,8 +27,12 @@ jobs:
           docker run -d -p 5000:5000 \
           ghcr.io/${{ github.repository }}/pipeline-demo-app:${{ github.sha }}
 
-      - name: Wait for App Start
-        run: sleep 30
+      - name: Wait for App to Start
+        run: |
+          until curl -s http://demo-app:5000 > /dev/null; do
+            echo "Waiting for app..."
+            sleep 5
+          done
 
       # 🔵 ZAP SCAN
       - name: Run OWASP ZAP Baseline Scan
@@ -40,7 +44,7 @@ jobs:
           -v $(pwd)/reports:/zap/wrk \
           ghcr.io/zaproxy/zaproxy:stable \
           zap-baseline.py \
-          -t http://demo-app:5000 \
+          -t http://localhost:5000 \
           -J zap-report.json
 
       - name: Upload DAST Report
