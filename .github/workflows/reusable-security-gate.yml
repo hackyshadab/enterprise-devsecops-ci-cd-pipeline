@@ -1,0 +1,46 @@
+name: Reusable - Security Gate
+
+on:
+    workflow_call:
+
+jobs:
+    security_gate:
+        runs-on: ubuntu-latest
+
+        steps:
+            
+            - name: Download All Reports
+              uses: actions/download-artifact@v4
+              with:
+                path: reports
+            
+            - name: Show Reports
+              run: 
+                ls -R reports
+
+            - name: Install jq
+              run: sudo apt-get install -y jq
+
+            - name: Check grype Vulnerabilities
+              run:
+                if jq '.Result[].Vulnerabilities[] | select(.Severity=="CRITICAL" or .Severity=="HIGH")' reports/grype-report/grype.json; then
+                  echo "High/Critical vulnerability found in dependencies"
+                  exit 1
+                fi
+
+            - name: Check Container Scan
+              run:
+                if jq '.Results[].Vulnerabilities[] | select(.Severity=="CRITICAL" or .Severity=="HIGH")' reports/trivy-image-report/trivy-image.json; then
+                  echo "High/Critical vulnerability found in container"
+                  exit 1
+                fi
+
+            - name: Check SAST Issues
+              run: 
+               if jq '.results[] | select(.extra.severity=="ERROR" or .extra.severity=="WARNING")' reports/semgrep-report/semgrep.json; then
+                   echo "SAST issues detected"
+                   exit 1
+               fi
+
+            - name: Security Gate Passed
+              run: echo "All security checks passed successfully"

@@ -1,0 +1,50 @@
+name: Enterprise Devsecops CI P ipeline
+
+on:
+    push:
+        branches:
+            - main
+    pull_request:
+
+permissions:
+    contents: read
+    security-events: write
+
+jobs:
+
+    secret_scan:
+        uses: ./.github/workflows/reusable-secrets-scan.yml
+
+    sast:
+      needs: secret_scan
+      uses: ./.github/workflows/reusable-sast.yml
+
+    sca:
+      needs: sast
+      uses: ./.github/workflows/reusable-sca.yml
+
+    sbom:
+      needs: sca
+      uses: ./.github/workflows/reusable-sbom.yml
+
+    grype:
+      needs: sbom
+      uses: ./.github/workflows/reusable-grype.yml
+
+    container_scan:
+      needs: grype
+      uses: ./.github/workflows/reusable-container.yml
+
+    dast:
+      needs: container_scan
+      uses: ./.github/workflows/reusable-dast.yml
+
+    security_gate:
+      needs: dast
+      uses: ./.github/workflows/reusable-security-gate.yml
+
+    secure_push:
+      needs: security_gate
+      uses: ./.github/workflows/reusable-secure-push.yml
+
+      

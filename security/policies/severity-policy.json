@@ -1,0 +1,5 @@
+{
+    "block_on": ["CRITICAL"],
+    "warn_no": ["HIGH"],
+    "allow": ["MEDIUM", "LOW", "INFO"]
+}

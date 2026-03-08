@@ -1,0 +1,28 @@
+name: Reusable - SAST Scan
+
+on:
+    workflow_call:
+
+jobs:
+    sast_scan:
+        runs-on: ubuntu-latest
+        continue-on-error: true
+
+        steps:
+            - name: Checkout Code
+              uses: action/checkout@v4
+
+            - name: Install Semgrep
+              run:
+                python3 -m pip install semgrep
+
+            - name: Run Semgrep SAST Scan
+              run:
+                mkdir -p reports
+                semgrep --config=auto --json --output=reports/semgrep.json
+
+            - name: Upload Semgrep Report
+              uses: actions/upload-artifact@v4
+              with:
+                name: semgrep-report
+                path: reports/semgrep.json

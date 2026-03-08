@@ -1,0 +1,29 @@
+name: Resuable - SBOM generation
+
+on:
+    workflow_call:
+
+jobs:
+    sbom_generate:
+        runs-on: ubunty-latest
+        continue-on-error: true
+
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v4
+
+            - name: Install Syft
+              run:
+                curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh
+                sudo mv syft /usr/local/bin/
+
+            - name: generate SBOM
+              run:
+                mkdir -p reports
+                syft dir:. -o json > reports/sbom.json
+
+            - name: Upload SBOM
+              uses: actions/upload-artifact@v4
+              with:
+                name: sbom-report
+                path: reports/sbom.json
