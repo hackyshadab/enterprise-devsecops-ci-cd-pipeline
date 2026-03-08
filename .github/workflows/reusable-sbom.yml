@@ -14,7 +14,7 @@ jobs:
 
             - name: Install Syft
               run: |
-                ccurl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+                curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
 
             - name: generate SBOM
               run: |
