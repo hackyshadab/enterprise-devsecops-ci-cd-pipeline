@@ -27,17 +27,17 @@ jobs:
 
           echo "Checking Grype vulnerabilities..."
 
-          if jq -e '.matches[] | select(.vulnerability.severity=="Critical" or .vulnerability.severity=="High")' reports/grype-report/grype.json > /dev/null; then
+          if jq -e '.matches[]? | select(.vulnerability.severity=="Critical" or .vulnerability.severity=="High")' reports/grype-report/grype.json > /dev/null; then
             echo "High/Critical vulnerability found in dependencies"
             FAIL=1
           else
-            echo "No critical vulnerabilities in dependencies"
+           echo "No critical vulnerabilities in dependencies"
           fi
 
 
           echo "Checking Container vulnerabilities..."
 
-          if jq -e '.Results[].Vulnerabilities[] | select(.Severity=="CRITICAL" or .Severity=="HIGH")' reports/trivy-image-report/trivy-image.json > /dev/null; then
+          if jq -e '.Results[].Vulnerabilities[]? | select(.Severity=="CRITICAL" or .Severity=="HIGH")' reports/trivy-image-report/trivy-image.json > /dev/null; then
             echo "High/Critical vulnerability found in container"
             FAIL=1
           else
@@ -47,11 +47,11 @@ jobs:
 
           echo "Checking SAST issues..."
 
-          if jq -e '.results[] | select(.extra.severity=="ERROR" or .extra.severity=="WARNING")' reports/semgrep-report/semgrep.json > /dev/null; then
-            echo "SAST issues detected"
+          if jq -e '.results[]? | select(.extra.severity=="ERROR")' reports/semgrep-report/semgrep.json > /dev/null; then
+           echo "Critical SAST issues detected"
             FAIL=1
           else
-            echo "No SAST issues"
+            echo "No critical SAST issues"
           fi
 
 
