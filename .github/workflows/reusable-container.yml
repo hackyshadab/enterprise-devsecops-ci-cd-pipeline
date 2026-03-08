@@ -20,9 +20,16 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
+      # 🔵 BUILD TEMP IMAGE
       - name: Build Docker Image
         run: |
-           docker build -f ./docker/Dockerfile -t ghcr.io/${{ github.repository }}/pipeline-demo-app:latest .
+          docker build -f ./docker/Dockerfile \
+          -t ghcr.io/${{ github.repository }}/pipeline-demo-app:${{ github.sha }} .
+
+      # 🔵 PUSH TEMP IMAGE
+      - name: Push Temporary Image
+        run: |
+          docker push ghcr.io/${{ github.repository }}/pipeline-demo-app:${{ github.sha }}
 
       - name: Install Trivy
         run: |
@@ -33,10 +40,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y trivy
 
+      # 🔵 SCAN TEMP IMAGE
       - name: Scan Docker Image
         run: |
           mkdir -p reports
-          trivy image ghcr.io/${{ github.repository }}/pipeline-demo-app:latest --format json --output reports/trivy-image.json
+          trivy image \
+          ghcr.io/${{ github.repository }}/pipeline-demo-app:${{ github.sha }} \
+          --format json \
+          --output reports/trivy-image.json
 
       - name: Upload Container Scan Report
         uses: actions/upload-artifact@v4

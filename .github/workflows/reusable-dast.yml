@@ -1,40 +1,49 @@
 name: Reusable - DAST Scan
 
 on:
-    workflow_call:
+  workflow_call:
 
 jobs:
-    dast_scan:
-        runs-on: ubuntu-latest
-        continue-on-error: true
+  dast_scan:
+    runs-on: ubuntu-latest
+    continue-on-error: true
 
-        steps:
-            - name: Checkout Code
-              uses: actions/checkout@v4
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-            - name: Login to GHCR
-              run: 
-                echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - name: Login to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
-            - name: Run Application Container
-              run:
-                docker run -d -p 5000:5000 ghcr.io/${{ github.repository }}/pipeline-demo-app:latest
+      # 🔵 PULL TEMP IMAGE
+      - name: Pull Temporary Image
+        run: |
+          docker pull ghcr.io/${{ github.repository }}/pipeline-demo-app:${{ github.sha }}
 
-            - name: Wait for App Start
-              run: sleep 20
+      # 🔵 RUN APP
+      - name: Run Application Container
+        run: |
+          docker run -d -p 5000:5000 \
+          ghcr.io/${{ github.repository }}/pipeline-demo-app:${{ github.sha }}
 
-            - name: Run OWASP ZAP Baseline Scan
-              run: |
-                mkdir -p reports
-                docker run --rm \
-                -v $(pwd)/reports:/zap/wrk \
-                ghcr.io/zaproxy/zaproxy:stable \
-                zap-baseline.py \
-                -t http://host.docker.internal:5000 \
-                -J zap-report.json
+      - name: Wait for App Start
+        run: sleep 20
 
-            - name: Upload DAST Report
-              uses: actions/upload-artifact@v4
-              with:
-                name: zap-dast-report
-                parg: reports/zap-report.json
+      # 🔵 ZAP SCAN
+      - name: Run OWASP ZAP Baseline Scan
+        run: |
+          mkdir -p reports
+          docker run --rm \
+          --network host \
+          -v $(pwd)/reports:/zap/wrk \
+          ghcr.io/zaproxy/zaproxy:stable \
+          zap-baseline.py \
+          -t http://localhost:5000 \
+          -J zap-report.json
+
+      - name: Upload DAST Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-dast-report
+          path: reports/zap-report.json
