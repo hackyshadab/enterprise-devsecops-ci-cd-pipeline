@@ -29,7 +29,7 @@ jobs:
 
       - name: Wait for App to Start
         run: |
-          until curl -s http://demo-app:5000 > /dev/null; do
+          until curl -s http://localhost:5000 > /dev/null; do
             echo "Waiting for app..."
             sleep 5
           done
@@ -40,7 +40,6 @@ jobs:
           mkdir -p reports
           chmod 777 reports
           docker run --rm \
-          --network host \
           -v $(pwd)/reports:/zap/wrk \
           ghcr.io/zaproxy/zaproxy:stable \
           zap-baseline.py \
