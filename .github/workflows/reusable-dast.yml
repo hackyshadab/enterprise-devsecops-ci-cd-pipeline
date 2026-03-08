@@ -40,7 +40,7 @@ jobs:
           -v $(pwd)/reports:/zap/wrk \
           ghcr.io/zaproxy/zaproxy:stable \
           zap-baseline.py \
-          -t http://localhost:5000 \
+          -t http://127.0.0.1:5000 \
           -J zap-report.json
 
       - name: Upload DAST Report
