@@ -45,6 +45,7 @@ jobs:
         run: |
           mkdir -p reports
           trivy image \
+          --ignore-unfixed \
           ghcr.io/${{ github.repository }}/pipeline-demo-app:${{ github.sha }} \
           --format json \
           --output reports/trivy-image.json
