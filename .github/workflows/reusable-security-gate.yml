@@ -25,39 +25,69 @@ jobs:
 
           FAIL=0
 
+          echo "=============================="
           echo "Checking Grype vulnerabilities..."
+          echo "=============================="
 
-          if jq -e '.matches[]? | select(.vulnerability.severity=="Critical" or .vulnerability.severity=="High")' reports/grype-report/grype.json > /dev/null; then
-            echo "High/Critical vulnerability found in dependencies"
+          GRYPE=$(jq '.matches[]? | select(.vulnerability.severity=="High" or .vulnerability.severity=="Critical") |
+          {package:.artifact.name, version:.artifact.version, vuln:.vulnerability.id, severity:.vulnerability.severity}' \
+          reports/grype-report/grype.json)
+
+          if [ ! -z "$GRYPE" ]; then
+            echo "High/Critical dependency vulnerabilities found:"
+            echo "$GRYPE"
             FAIL=1
           else
-           echo "No critical vulnerabilities in dependencies"
+            echo "No critical vulnerabilities in dependencies"
           fi
 
 
-          echo "Checking Container vulnerabilities..."
 
-          if jq -e '.Results[].Vulnerabilities[]? | select(.Severity=="CRITICAL" or .Severity=="HIGH")' reports/trivy-image-report/trivy-image.json > /dev/null; then
-            echo "High/Critical vulnerability found in container"
+          echo "=============================="
+          echo "Checking Container vulnerabilities..."
+          echo "=============================="
+
+          TRIVY=$(jq '.Results[].Vulnerabilities[]? |
+          select(.Severity=="HIGH" or .Severity=="CRITICAL") |
+          {package:.PkgName, version:.InstalledVersion, vuln:.VulnerabilityID, severity:.Severity}' \
+          reports/trivy-image-report/trivy-image.json)
+
+          if [ ! -z "$TRIVY" ]; then
+            echo "High/Critical container vulnerabilities found:"
+            echo "$TRIVY"
             FAIL=1
           else
             echo "No critical vulnerabilities in container"
           fi
 
 
-          echo "Checking SAST issues..."
 
-          if jq -e '.results[]? | select(.extra.severity=="ERROR")' reports/semgrep-report/semgrep.json > /dev/null; then
-           echo "Critical SAST issues detected"
+          echo "=============================="
+          echo "Checking SAST issues..."
+          echo "=============================="
+
+          SEMGREP=$(jq '.results[]? |
+          select(.extra.severity=="ERROR") |
+          {rule:.check_id, message:.extra.message, severity:.extra.severity}' \
+          reports/semgrep-report/semgrep.json)
+
+          if [ ! -z "$SEMGREP" ]; then
+            echo "Critical SAST issues found:"
+            echo "$SEMGREP"
             FAIL=1
           else
             echo "No critical SAST issues"
           fi
 
 
+
+          echo "=============================="
+          echo "Security Gate Result"
+          echo "=============================="
+
           if [ $FAIL -eq 1 ]; then
-            echo "Security Gate Failed"
+            echo "❌ Security Gate Failed"
             exit 1
           else
-            echo "All security checks passed"
+            echo "✅ All security checks passed"
           fi
