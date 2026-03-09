@@ -9,6 +9,8 @@ The pipeline integrates multiple automated security controls into the CI/CD work
 
 # Architecture Overview
 
+![DevSecOps Architecture](images/architecture.png)
+
 The architecture follows a **shift-left DevSecOps model**, where security controls are embedded throughout the development lifecycle.
 
 Security validation begins at **source code commit** and continues through container build, runtime testing, and artifact promotion.
@@ -38,7 +40,9 @@ GHCR[GitHub Container Registry]
 ```
 
 CI/CD Workflow
-==============
+---
+
+![Pipeline Execution Flow](images/pipeline-flow.png)
 
 The pipeline is triggered by:
 

@@ -5,9 +5,16 @@
 ![Docker](https://img.shields.io/badge/Container-Docker-blue)
 ![Security](https://img.shields.io/badge/Security-Automated-red)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
+![Security](https://img.shields.io/badge/Supply%20Chain-Secure-brightgreen)
 
 An **enterprise-grade DevSecOps CI/CD security pipeline** built using GitHub Actions.  
 This project demonstrates **secure software supply chain practices** by integrating multiple automated security controls directly into the CI/CD workflow.
+
+# DevSecOps Architecture
+
+The following diagram illustrates the security controls embedded across the CI/CD pipeline.
+
+![Architecture Diagram](images/architecture.png)
 
 The pipeline performs **end-to-end security validation** including:
 
@@ -40,6 +47,26 @@ This repository implements a **multi-layer security pipeline** designed to:
 - Enforce security policies before artifact promotion
 
 By embedding these controls into CI/CD, organizations can significantly reduce **security risks within their software supply chain**.
+
+---
+
+# Security Philosophy
+
+This project follows the **Shift-Left Security** approach where security validation
+is integrated into every stage of the CI/CD pipeline.
+
+Security controls are implemented using a **defense-in-depth model**:
+
+- Source code security
+- Dependency security
+- Container security
+- Runtime security testing
+- Policy enforcement
+
+This layered approach ensures vulnerabilities are detected early and insecure artifacts
+are prevented from reaching production environments.
+
+**Security is treated as a first-class citizen in the software delivery lifecycle.**
 
 ---
 
@@ -202,7 +229,7 @@ This prevents **insecure artifacts from entering the container registry.**
 
 ### Example Successful Execution:
 
-![Error Pipeline](images/errorpipeline.png)
+![Successful Pipeline](images/correctpipeline.png)
 
 
 ### Outcome 2
@@ -211,6 +238,29 @@ This prevents **insecure artifacts from entering the container registry.**
 - The container image is pushed to GitHub Container Registry (GHCR).
 
 >This mechanism ensures that only security-compliant artifacts are promoted through the DevSecOps pipeline.
+
+## 📊 **Full Pipeline Execution Summary**
+
+The following screenshot shows the **complete successful execution of the DevSecOps pipeline** in GitHub Actions.
+
+All security stages completed successfully and the container artifact was promoted to the registry.
+
+![Pipeline Summary](images/pipelinesummary.png)
+
+---
+
+# Compliance Alignment
+
+This pipeline aligns with several industry security frameworks
+and secure software development standards:
+
+- NIST Secure Software Development Framework (SSDF)
+- OWASP Top 10
+- SLSA Supply Chain Security Model
+- CIS Container Security Benchmark
+
+These frameworks promote secure software supply chain practices
+and automated vulnerability management within CI/CD pipelines.
 
 ---
 
@@ -299,6 +349,8 @@ Pipeline execution occurs automatically on:
 - Pull Requests
 - Push to main branch
 
+---
+
 # Real-World Enterprise Relevance
 
 This project demonstrates real-world DevSecOps practices used by organizations operating cloud-native environments and microservice architectures.
@@ -328,8 +380,8 @@ This project highlights expertise in:
 Potential enhancements for production-scale environments:
 - Slack security alert integrations
 - Kubernetes deployment security scanning
- - Infrastructure as Code (IaC) security scanning
- - OPA policy-based security gates
- - Runtime container security monitoring
- - SARIF reporting integration with GitHub Security tab
+- Infrastructure as Code (IaC) security scanning
+- OPA policy-based security gates
+- Runtime container security monitoring
+- SARIF reporting integration with GitHub Security tab
  
