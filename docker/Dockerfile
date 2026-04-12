@@ -1,6 +1,8 @@
-FROM python:3.12-alpine
+FROM python:3.12-alpine3.21
 
 WORKDIR /app
+
+RUN apk update && apk upgrade --no-cache
 
 RUN addgroup --system appgroup && adduser --system appuser --ingroup appgroup
 
