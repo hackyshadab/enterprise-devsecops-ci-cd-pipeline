@@ -93,32 +93,21 @@ Only **secure builds** are allowed to progress through the pipeline.
 
 # DevSecOps Pipeline Flow
 
-```text
-Developer Push
-        ↓
-GitHub Repository
-        ↓
-GitHub Actions CI Pipeline
-        ↓
-Secrets Scan (Gitleaks)
-        ↓
-SAST (Semgrep)
-        ↓
-Dependency Scan (Trivy)
-        ↓
-SBOM Generation (Syft)
-        ↓
-SBOM Vulnerability Analysis (Grype)
-        ↓
-Docker Container Build
-        ↓
-Container Image Scan (Trivy)
-        ↓
-DAST Scan (OWASP ZAP)
-        ↓
-Security Gate
-        ↓
-Secure Container Push (GHCR)
+```mermaid
+flowchart TD
+    A[Developer Push] --> B[GitHub Repository]
+    B --> C[GitHub Actions CI Pipeline]
+    C --> D[Secrets Scan (Gitleaks)]
+    D --> E[SAST (Semgrep)]
+    E --> F[Dependency Scan (Trivy)]
+    F --> G[SBOM Generation (Syft)]
+    G --> H[SBOM Vulnerability Analysis (Grype)]
+    H --> I[Docker Container Build]
+    I --> J[Container Image Scan (Trivy)]
+    J --> K[DAST Scan (OWASP ZAP)]
+    K --> L[Security Gate]
+    L --> M[Secure Container Push (GHCR)]
+```
 
 ```
 ---
