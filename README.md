@@ -109,7 +109,6 @@ flowchart TD
     L --> M[Secure Container Push (GHCR)]
 ```
 
-```
 ---
 
 # Tools Used
